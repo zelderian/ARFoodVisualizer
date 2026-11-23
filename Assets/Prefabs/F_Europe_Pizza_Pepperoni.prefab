@@ -66,7 +66,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d590bfc333245a441b0115395b26c85a, type: 2}
+  - {fileID: 2100000, guid: db0601466e8eb704eb86ed0443f34544, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -156,7 +156,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d590bfc333245a441b0115395b26c85a, type: 2}
+  - {fileID: 2100000, guid: db0601466e8eb704eb86ed0443f34544, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -192,6 +192,7 @@ GameObject:
   - component: {fileID: 148963456958884892}
   - component: {fileID: 6511779253116804293}
   - component: {fileID: 5817918352254078879}
+  - component: {fileID: 6868356479994919471}
   m_Layer: 0
   m_Name: F_Europe_Pizza_Pepperoni
   m_TagString: Untagged
@@ -281,6 +282,23 @@ MonoBehaviour:
   spinSpeed: 120
   bounceHeight: 0.15
   bounceSpeed: 4
+--- !u!114 &6868356479994919471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6443850965221679853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e002d8aa0bf19794cb9775ab42f4e0e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FollowCamera
+  arCamera: {fileID: 0}
+  offset: {x: 0, y: -0.05, z: 0.5}
+  smoothness: 8
+  rotateWithCamera: 1
+  isFollowing: 0
 --- !u!1 &9071432852478170819
 GameObject:
   m_ObjectHideFlags: 0
@@ -347,7 +365,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d590bfc333245a441b0115395b26c85a, type: 2}
+  - {fileID: 2100000, guid: db0601466e8eb704eb86ed0443f34544, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

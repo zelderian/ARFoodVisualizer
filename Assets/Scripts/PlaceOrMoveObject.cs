@@ -35,6 +35,7 @@ public class PlaceOrMoveObject : MonoBehaviour
     public GameObject SpawnedObject => spawnedObject;
 
     private ARRaycastManager raycastManager;
+    private CameraFollower follower;   // ЛР4 (може бути відсутнім)
     private GameObject spawnedObject;
 
     private float touchStartTime;
@@ -50,6 +51,7 @@ public class PlaceOrMoveObject : MonoBehaviour
     private void Awake()
     {
         raycastManager = GetComponent<ARRaycastManager>();
+        follower = GetComponent<CameraFollower>();
         if (arCamera == null) arCamera = Camera.main;
     }
 
@@ -102,11 +104,14 @@ public class PlaceOrMoveObject : MonoBehaviour
         {
             Pose hitPose = hits[0].pose;
 
+            // ЛР4: якщо об'єкт слідує за камерою - тап по площині "відпускає" його сюди
+            if (follower != null && follower.IsFollowing)
+                follower.StopFollowing(dropToPlane: false);
+
             if (spawnedObject == null)
             {
                 // Перше натискання - створюємо об'єкт
-                spawnedObject = Instantiate(objectPrefab, hitPose.position, hitPose.rotation);
-                EnsureInteractable(spawnedObject);
+                Spawn(hitPose.position, hitPose.rotation);
             }
             else
             {
@@ -115,6 +120,27 @@ public class PlaceOrMoveObject : MonoBehaviour
                 spawnedObject.transform.position = hitPose.position;
             }
         }
+    }
+
+    /// <summary>
+    /// Створює об'єкт у заданій точці (якщо його ще немає) і повертає його.
+    /// Використовується і тапом по площині, і кнопкою "Слідувати за камерою".
+    /// </summary>
+    public GameObject Spawn(Vector3 position, Quaternion rotation)
+    {
+        if (spawnedObject == null)
+        {
+            spawnedObject = Instantiate(objectPrefab, position, rotation);
+            EnsureInteractable(spawnedObject);
+
+            // ЛР4: передаємо об'єкту камеру, за якою він може слідувати
+            FollowCamera follow = spawnedObject.GetComponent<FollowCamera>();
+            if (follow == null)
+                follow = spawnedObject.AddComponent<FollowCamera>();
+            if (arCamera != null)
+                follow.arCamera = arCamera.transform;
+        }
+        return spawnedObject;
     }
 
     /// <summary>
