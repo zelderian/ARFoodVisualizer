@@ -31,6 +31,9 @@ public class PlaceOrMoveObject : MonoBehaviour
     [Tooltip("Максимальне зміщення пальця за тап, пікселів")]
     [SerializeField] private float maxTapMovement = 30f;
 
+    [Tooltip("ЛР2: ставити/переносити об'єкт тапом по площині. У ЛР5 вимкнено - розміщення кнопкою \"Розмістити\"")]
+    [SerializeField] private bool tapToPlace = true;
+
     /// <summary>Розміщений об'єкт (потрібен скриптам масштабування й обертання).</summary>
     public GameObject SpawnedObject => spawnedObject;
 
@@ -90,6 +93,9 @@ public class PlaceOrMoveObject : MonoBehaviour
 
     private void TryPlace(Vector2 screenPosition)
     {
+        if (!tapToPlace)
+            return;
+
         if (IsOverUI(screenPosition))
             return;
 
@@ -124,16 +130,28 @@ public class PlaceOrMoveObject : MonoBehaviour
     {
         if (spawnedObject == null)
         {
-            spawnedObject = Instantiate(objectPrefab, position, rotation);
-            EnsureInteractable(spawnedObject);
-
-            FollowCamera follow = spawnedObject.GetComponent<FollowCamera>();
-            if (follow == null)
-                follow = spawnedObject.AddComponent<FollowCamera>();
-            if (arCamera != null)
-                follow.arCamera = arCamera.transform;
+            RegisterPlaced(Instantiate(objectPrefab, position, rotation));
         }
         return spawnedObject;
+    }
+
+    /// <summary>
+    /// ЛР5: об'єкт, розміщений кнопкою "Розмістити", стає поточним -
+    /// з ним працюють жести (ЛР3) і слідування за камерою (ЛР4).
+    /// </summary>
+    public void RegisterPlaced(GameObject obj)
+    {
+        if (follower != null && follower.IsFollowing)
+            follower.StopFollowing(dropToPlane: false);
+
+        spawnedObject = obj;
+        EnsureInteractable(obj);
+
+        FollowCamera follow = obj.GetComponent<FollowCamera>();
+        if (follow == null)
+            follow = obj.AddComponent<FollowCamera>();
+        if (arCamera != null)
+            follow.arCamera = arCamera.transform;
     }
 
     /// <summary>
