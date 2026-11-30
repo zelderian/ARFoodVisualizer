@@ -35,7 +35,7 @@ public class PlaceOrMoveObject : MonoBehaviour
     public GameObject SpawnedObject => spawnedObject;
 
     private ARRaycastManager raycastManager;
-    private CameraFollower follower;   // ЛР4 (може бути відсутнім)
+    private CameraFollower follower;   
     private GameObject spawnedObject;
 
     private float touchStartTime;
@@ -83,7 +83,6 @@ public class PlaceOrMoveObject : MonoBehaviour
         }
 
 #if UNITY_EDITOR
-        // У редакторі - клік мишею
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             TryPlace(Mouse.current.position.ReadValue());
 #endif
@@ -91,20 +90,16 @@ public class PlaceOrMoveObject : MonoBehaviour
 
     private void TryPlace(Vector2 screenPosition)
     {
-        // Не реагуємо на натискання по UI (кнопка, текст)
         if (IsOverUI(screenPosition))
             return;
 
-        // Тап по самому об'єкту - це жест для об'єкта, а не переміщення
         if (FoodObject.FindAtScreenPoint(arCamera, screenPosition) != null)
             return;
 
-        // Raycast з точки дотику; PlaneWithinPolygon = лише всередині виявленої площини
         if (raycastManager.Raycast(screenPosition, hits, TrackableType.PlaneWithinPolygon))
         {
             Pose hitPose = hits[0].pose;
 
-            // ЛР4: якщо об'єкт слідує за камерою - тап по площині "відпускає" його сюди
             if (follower != null && follower.IsFollowing)
                 follower.StopFollowing(dropToPlane: false);
 
@@ -116,7 +111,6 @@ public class PlaceOrMoveObject : MonoBehaviour
             else
             {
                 // Повторне натискання - переміщуємо існуючий об'єкт
-                // (обертання й масштаб, задані жестами, зберігаються)
                 spawnedObject.transform.position = hitPose.position;
             }
         }
@@ -133,7 +127,6 @@ public class PlaceOrMoveObject : MonoBehaviour
             spawnedObject = Instantiate(objectPrefab, position, rotation);
             EnsureInteractable(spawnedObject);
 
-            // ЛР4: передаємо об'єкту камеру, за якою він може слідувати
             FollowCamera follow = spawnedObject.GetComponent<FollowCamera>();
             if (follow == null)
                 follow = spawnedObject.AddComponent<FollowCamera>();

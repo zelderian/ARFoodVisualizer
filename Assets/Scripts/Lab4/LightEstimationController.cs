@@ -84,7 +84,6 @@ public class LightEstimationController : MonoBehaviour
 
     private void OnEnable()
     {
-        // Підписка на подію: викликається на кожен новий кадр камери
         if (arCameraManager != null)
             arCameraManager.frameReceived += OnCameraFrameReceived;
         ApplyMode();
@@ -92,12 +91,10 @@ public class LightEstimationController : MonoBehaviour
 
     private void OnDisable()
     {
-        // Відписка - щоб не було викликів після вимкнення скрипта
         if (arCameraManager != null)
             arCameraManager.frameReceived -= OnCameraFrameReceived;
     }
 
-    // On Click() кнопки "Світло: ..."
     public void ToggleMode()
     {
         mode = mode == Mode.Ambient ? Mode.EnvironmentalHDR : Mode.Ambient;
@@ -136,7 +133,7 @@ public class LightEstimationController : MonoBehaviour
         ARLightEstimationData estimation = args.lightEstimation;
         var sb = new StringBuilder();
         sb.AppendLine(mode == Mode.Ambient ? "Режим: Ambient" : "Режим: Environmental HDR");
-
+        
         // 1. Загальна яскравість сцени (0 - темно, 1 - яскраво)
         if (estimation.averageBrightness.HasValue)
         {

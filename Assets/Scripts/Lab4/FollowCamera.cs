@@ -31,24 +31,17 @@ public class FollowCamera : MonoBehaviour
             arCamera = Camera.main.transform;
     }
 
-    // LateUpdate - після того, як AR-система оновила позицію камери в цьому кадрі
     private void LateUpdate()
     {
         if (!isFollowing || arCamera == null)
             return;
 
-        // Позиція відносно камери:
-        // arCamera.position     - звідки відраховуємо (сама камера)
-        // arCamera.forward * z  - на скільки метрів перед камерою
-        // arCamera.right   * x  - на скільки вправо (мінус - вліво)
-        // arCamera.up      * y  - на скільки вгору  (мінус - вниз)
+
         Vector3 targetPosition = arCamera.position
                                  + arCamera.forward * offset.z
                                  + arCamera.right * offset.x
                                  + arCamera.up * offset.y;
 
-        // Орієнтація: повертаємо тільки навколо вертикальної осі (кут Y камери),
-        // щоб піца лишалась горизонтальною. Без повороту - Quaternion.identity.
         Quaternion targetRotation = rotateWithCamera
             ? Quaternion.Euler(0f, arCamera.eulerAngles.y, 0f)
             : Quaternion.identity;
@@ -59,9 +52,6 @@ public class FollowCamera : MonoBehaviour
             return;
         }
 
-        // Згладжування: без нього об'єкт тремтить разом з дрібними рухами руки.
-        // Vector3.Lerp - лінійна інтерполяція позиції,
-        // Quaternion.Slerp - сферична інтерполяція обертання.
         float t = 1f - Mathf.Exp(-smoothness * Time.deltaTime);
         transform.position = Vector3.Lerp(transform.position, targetPosition, t);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
