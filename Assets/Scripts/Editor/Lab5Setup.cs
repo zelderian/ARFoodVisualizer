@@ -81,7 +81,7 @@ public static class Lab5Setup
             float r = Mathf.Sqrt(dx * dx + dy * dy);
             float ring = Band(r, 0.80f, 0.95f, 0.02f);
             float inner = Band(r, 0.55f, 0.60f, 0.015f) * 0.6f;
-            float dot = 1f - Mathf.SmoothStep(0.07f, 0.10f, r);
+            float dot = 1f - Smooth(0.07f, 0.10f, r);
             float a = Mathf.Clamp01(Mathf.Max(ring, Mathf.Max(inner, dot)));
             tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
         }
@@ -126,7 +126,14 @@ public static class Lab5Setup
 
     private static float Band(float r, float from, float to, float soft)
     {
-        return Mathf.SmoothStep(from - soft, from, r) * (1f - Mathf.SmoothStep(to, to + soft, r));
+        return Smooth(from - soft, from, r) * (1f - Smooth(to, to + soft, r));
+    }
+
+    // Плавний перехід 0 -> 1, коли x іде від edge0 до edge1 (як smoothstep у шейдерах)
+    private static float Smooth(float edge0, float edge1, float x)
+    {
+        float t = Mathf.Clamp01((x - edge0) / (edge1 - edge0));
+        return t * t * (3f - 2f * t);
     }
 
     // ------------------------------------------------------------------ 2. Страви
