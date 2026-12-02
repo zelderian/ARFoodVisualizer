@@ -21,6 +21,7 @@ public class ObjectDragController : MonoBehaviour
     private GameObject selectedObject;       
     private Vector2 touchPosition;           
 
+    private PlaceOrMoveObject placer;
     private static readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
 
     private void OnEnable()  => EnhancedTouchSupport.Enable();
@@ -30,6 +31,7 @@ public class ObjectDragController : MonoBehaviour
     {
         if (arCamera == null) arCamera = Camera.main;
         if (raycastManager == null) raycastManager = GetComponent<ARRaycastManager>();
+        placer = GetComponent<PlaceOrMoveObject>();
     }
 
     private void Update()
@@ -46,11 +48,19 @@ public class ObjectDragController : MonoBehaviour
         if (touch.phase == TouchPhase.Began)
         {
 
+            if (PlaceOrMoveObject.IsOverUI(touchPosition))
+                return;
+
             Ray ray = arCamera.ScreenPointToRay(touchPosition);
             if (Physics.Raycast(ray, out RaycastHit hitObject))
             {
                 FoodObject food = hitObject.collider.GetComponentInParent<FoodObject>();
-                if (food != null)
+                bool isSelected = food != null && placer != null && food.gameObject == placer.SpawnedObject;
+                FollowCamera follow = food != null ? food.GetComponent<FollowCamera>() : null;
+                bool isFollowing = follow != null && follow.isFollowing;
+
+                // Тягнути можна лише вибраний об'єкт і лише коли він не слідує за камерою
+                if (isSelected && !isFollowing)
                     selectedObject = food.gameObject;
             }
         }

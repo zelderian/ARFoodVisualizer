@@ -1891,6 +1891,7 @@ MonoBehaviour:
   maxTapDuration: 0.3
   maxTapMovement: 30
   tapToPlace: 0
+  selectionMarkerPrefab: {fileID: 6370992960033868873, guid: b3f32ad68c2f93e44b37a5d3e7ef7995, type: 3}
 --- !u!20 &331264289 stripped
 Camera:
   m_CorrespondingSourceObject: {fileID: 2512387469002778331, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
@@ -1957,8 +1958,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PinchScaleController
   placer: {fileID: 331264288}
-  minScale: 0.05
-  maxScale: 1.5
+  minScale: 0.2
+  maxScale: 3
   pinchThreshold: 15
 --- !u!114 &331264294
 MonoBehaviour:

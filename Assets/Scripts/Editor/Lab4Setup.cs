@@ -20,7 +20,7 @@ public static class Lab4Setup
     private const string PrefabPath = "Assets/Prefabs/F_Europe_Pizza_Pepperoni.prefab";
     private const string MaterialFolder = "Assets/Materials/Lab4";
     private const string MaterialPath = MaterialFolder + "/streetFood_Lit.mat";
-    private const string TexturePath = "Assets/Free Hyper Casual Street Food Pack/Textures/streetFood_BC.png";
+    private const string TexturePath = "Assets/Models/Free Hyper Casual Street Food Pack/Textures/streetFood_BC.png";
 
     [MenuItem("Lab 4/Налаштувати сцену і префаб")]
     public static void Setup()

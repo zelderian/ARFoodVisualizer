@@ -12,8 +12,8 @@ public class PinchScaleController : MonoBehaviour
     [Tooltip("Скрипт розміщення - звідси беремо розміщений об'єкт")]
     public PlaceOrMoveObject placer;
 
-    public float minScale = 0.05f;
-    public float maxScale = 1.5f;
+    public float minScale = 0.2f;   // від початкового розміру
+    public float maxScale = 3f;     // від початкового розміру
 
     [Tooltip("На скільки пікселів має змінитись відстань між пальцями, щоб жест вважався pinch")]
     public float pinchThreshold = 15f;
@@ -51,7 +51,8 @@ public class PinchScaleController : MonoBehaviour
         {
             initialDistance = Vector2.Distance(touchZero.screenPosition, touchOne.screenPosition);
             initialScale = selectedObject.transform.localScale;
-            TwoFingerGesture.Current = TwoFingerGesture.Mode.None;
+            bool onUI = PlaceOrMoveObject.IsOverUI(touchZero.screenPosition) || PlaceOrMoveObject.IsOverUI(touchOne.screenPosition);
+            TwoFingerGesture.Current = onUI ? TwoFingerGesture.Mode.Blocked : TwoFingerGesture.Mode.None;
             return;
         }
 
@@ -59,7 +60,8 @@ public class PinchScaleController : MonoBehaviour
         if (touchZero.phase == TouchPhase.Moved || touchOne.phase == TouchPhase.Moved)
         {
             // Якщо вже йде обертання - не масштабуємо
-            if (TwoFingerGesture.Current == TwoFingerGesture.Mode.Rotate)
+            if (TwoFingerGesture.Current == TwoFingerGesture.Mode.Rotate ||
+                TwoFingerGesture.Current == TwoFingerGesture.Mode.Blocked)
                 return;
 
             // Поточна відстань між пальцями
@@ -83,7 +85,9 @@ public class PinchScaleController : MonoBehaviour
 
             // Застосовуємо масштабування до об'єкта (з обмеженням min/max)
             Vector3 newScale = initialScale * scaleFactor;
-            float clamped = Mathf.Clamp(newScale.x, minScale, maxScale);
+            FoodObject food = selectedObject.GetComponent<FoodObject>();
+            float baseX = food != null ? food.BaseScale.x : initialScale.x;
+            float clamped = Mathf.Clamp(newScale.x, baseX * minScale, baseX * maxScale);
             selectedObject.transform.localScale = newScale * (clamped / newScale.x);
         }
     }

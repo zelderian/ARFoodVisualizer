@@ -21,12 +21,17 @@ public class FoodObject : MonoBehaviour
 
     public bool IsAnimating => animationRoutine != null;
 
+    /// <summary>Масштаб при створенні: від нього рахуються межі pinch (0.2x - 3x).</summary>
+    public Vector3 BaseScale { get; private set; }
+
     private Coroutine animationRoutine;
     private Transform[] children;
     private Vector3[] childStartPositions;
 
     private void Awake()
     {
+        BaseScale = transform.localScale;
+
         // Запам'ятовуємо початкові позиції дочірніх мешів (LOD0..LOD2),
         // підстрибують саме вони, а корінь залишається на площині.
         children = new Transform[transform.childCount];

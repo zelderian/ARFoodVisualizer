@@ -20,14 +20,14 @@ using UnityEngine.XR.ARFoundation;
 public static class Lab5Setup
 {
     private const string TexFolder = "Assets/Textures/Lab5";
-    private const string PreviewFolder = TexFolder + "/Previews";
+    private const string PreviewFolder = "Assets/UI/Previews";
     private const string MatFolder = "Assets/Materials/Lab5";
     private const string FoodFolder = "Assets/Prefabs/Food";
     private const string ReticleTexPath = TexFolder + "/Reticle.png";
     private const string ReticleMatPath = MatFolder + "/PlacementReticle.mat";
     private const string ReticlePrefabPath = "Assets/Prefabs/PlacementReticle.prefab";
     private const string PizzaPrefab = "Assets/Prefabs/F_Europe_Pizza_Pepperoni.prefab";
-    private const string Pack = "Assets/Free Hyper Casual Street Food Pack/Prefabs/";
+    private const string Pack = "Assets/Models/Free Hyper Casual Street Food Pack/Prefabs/";
     private const string LitMaterialPath = "Assets/Materials/Lab4/streetFood_Lit.mat";
 
     private static readonly (string name, string source, string file)[] Foods =

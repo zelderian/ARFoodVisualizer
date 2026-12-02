@@ -10,7 +10,8 @@ public static class TwoFingerGesture
     {
         None,   // жест ще не визначено
         Pinch,  // пальці зводяться / розводяться -> масштаб
-        Rotate  // пальці рухаються в одному напрямку -> обертання
+        Rotate, // пальці рухаються в одному напрямку -> обертання
+        Blocked // жест почався на кнопці UI -> ні масштабу, ні обертання
     }
 
     public static Mode Current = Mode.None;

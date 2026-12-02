@@ -42,9 +42,12 @@ public class ObjectTapController : MonoBehaviour
     private void OnEnable()  => EnhancedTouchSupport.Enable();
     private void OnDisable() => EnhancedTouchSupport.Disable();
 
+    private PlaceOrMoveObject placer;
+
     private void Awake()
     {
         if (arCamera == null) arCamera = Camera.main;
+        placer = GetComponent<PlaceOrMoveObject>();
     }
 
     private void Update()
@@ -87,13 +90,17 @@ public class ObjectTapController : MonoBehaviour
             bool isTap = maxFingers == 1
                          && Time.time - touchStartTime <= maxTapDuration
                          && (touch.screenPosition - touchStartPosition).magnitude <= maxTapMovement;
-            if (!isTap)
+            if (!isTap || PlaceOrMoveObject.IsOverUI(touch.screenPosition))
                 return;
 
             // Чи натиснули саме на об'єкт (Physics.Raycast по колайдеру)
             FoodObject food = FoodObject.FindAtScreenPoint(arCamera, touch.screenPosition);
             if (food == null)
                 return;
+
+            // Одиночний тап - вибір об'єкта; жести далі діють тільки на нього
+            if (placer != null)
+                placer.Select(food.gameObject);
 
             if (food != tappedObject)
                 tapCount = 0;

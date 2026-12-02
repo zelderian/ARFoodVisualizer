@@ -50,7 +50,8 @@ public class RotateGestureController : MonoBehaviour
         if (touch1.phase == TouchPhase.Moved && touch2.phase == TouchPhase.Moved)
         {
             // Якщо вже йде pinch - не обертаємо
-            if (TwoFingerGesture.Current == TwoFingerGesture.Mode.Pinch)
+            if (TwoFingerGesture.Current == TwoFingerGesture.Mode.Pinch ||
+                TwoFingerGesture.Current == TwoFingerGesture.Mode.Blocked)
                 return;
 
             // Зміщення пальців за кадр

@@ -18,7 +18,7 @@ public static class Lab3Setup
 
     private static readonly string[] TexturePaths =
     {
-        "Assets/Free Hyper Casual Street Food Pack/Textures/streetFood_BC.png",
+        "Assets/Models/Free Hyper Casual Street Food Pack/Textures/streetFood_BC.png",
         "Assets/Textures/Lab3/streetFood_BC_Burnt.png",
         "Assets/Textures/Lab3/streetFood_BC_Frozen.png",
         "Assets/Textures/Lab3/streetFood_BC_Neon.png",

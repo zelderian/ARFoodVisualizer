@@ -35,7 +35,13 @@ public class PlaceOrMoveObject : MonoBehaviour
     [SerializeField] private bool tapToPlace = true;
 
     /// <summary>Розміщений об'єкт (потрібен скриптам масштабування й обертання).</summary>
+    [Tooltip("Маркер-кільце під вибраним об'єктом")]
+    [SerializeField] private GameObject selectionMarkerPrefab;
+
+    /// <summary>Вибраний об'єкт: на нього діють жести і слідування за камерою.</summary>
     public GameObject SpawnedObject => spawnedObject;
+
+    private Transform selectionMarker;
 
     private ARRaycastManager raycastManager;
     private CameraFollower follower;   
@@ -144,8 +150,8 @@ public class PlaceOrMoveObject : MonoBehaviour
         if (follower != null && follower.IsFollowing)
             follower.StopFollowing(dropToPlane: false);
 
-        spawnedObject = obj;
         EnsureInteractable(obj);
+        Select(obj);
 
         FollowCamera follow = obj.GetComponent<FollowCamera>();
         if (follow == null)
@@ -175,7 +181,44 @@ public class PlaceOrMoveObject : MonoBehaviour
             obj.AddComponent<FoodObject>();
     }
 
-    private bool IsOverUI(Vector2 screenPosition)
+    /// <summary>
+    /// Вибір об'єкта тапом. Попередній об'єкт перестає слідувати за камерою,
+    /// маркер-кільце переходить під новий об'єкт.
+    /// </summary>
+    public void Select(GameObject obj)
+    {
+        if (obj == spawnedObject)
+            return;
+
+        if (follower != null && follower.IsFollowing)
+            follower.StopFollowing(dropToPlane: false);
+
+        spawnedObject = obj;
+
+        if (selectionMarker == null && selectionMarkerPrefab != null)
+            selectionMarker = Instantiate(selectionMarkerPrefab).transform;
+    }
+
+    private void LateUpdate()
+    {
+        if (selectionMarker == null)
+            return;
+
+        selectionMarker.gameObject.SetActive(spawnedObject != null);
+        if (spawnedObject == null)
+            return;
+
+        // Кільце під об'єктом, розміром трохи більше за його основу
+        Bounds b = new Bounds(spawnedObject.transform.position, Vector3.zero);
+        foreach (var r in spawnedObject.GetComponentsInChildren<Renderer>())
+            b.Encapsulate(r.bounds);
+        selectionMarker.position = new Vector3(b.center.x, b.min.y + 0.002f, b.center.z);
+        float size = Mathf.Max(b.size.x, b.size.z) * 1.4f;
+        selectionMarker.localScale = new Vector3(size, size, size);
+    }
+
+    /// <summary>Чи торкнувся палець кнопки або іншого елемента UI (тоді жести не обробляємо).</summary>
+    public static bool IsOverUI(Vector2 screenPosition)
     {
         if (EventSystem.current == null)
             return false;
