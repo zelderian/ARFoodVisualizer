@@ -25,3 +25,5 @@
 *.apk
 *.aab
 *.unitypackage
+
+_to_delete/
