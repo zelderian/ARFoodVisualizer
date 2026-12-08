@@ -27,3 +27,4 @@
 *.unitypackage
 
 _to_delete/
+/[Bb]uilds/

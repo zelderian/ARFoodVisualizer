@@ -25,6 +25,11 @@ public class FollowCamera : MonoBehaviour
     [Tooltip("Чи слідує об'єкт за камерою зараз")]
     public bool isFollowing;
 
+    // Поворот об'єкта відносно напрямку камери: зберігає обертання жестом,
+    // щоб під час слідування об'єкт не повертався у вихідне положення
+    private Quaternion rotationOffset = Quaternion.identity;
+    private bool wasFollowing;
+
     private void Awake()
     {
         if (arCamera == null && Camera.main != null)
@@ -34,17 +39,24 @@ public class FollowCamera : MonoBehaviour
     private void LateUpdate()
     {
         if (!isFollowing || arCamera == null)
+        {
+            wasFollowing = false;
             return;
+        }
 
+        // Щойно увімкнули слідування - запам'ятовуємо поточний поворот об'єкта
+        if (!wasFollowing)
+        {
+            rotationOffset = Quaternion.Inverse(CameraYaw()) * transform.rotation;
+            wasFollowing = true;
+        }
 
         Vector3 targetPosition = arCamera.position
                                  + arCamera.forward * offset.z
                                  + arCamera.right * offset.x
                                  + arCamera.up * offset.y;
 
-        Quaternion targetRotation = rotateWithCamera
-            ? Quaternion.Euler(0f, arCamera.eulerAngles.y, 0f)
-            : Quaternion.identity;
+        Quaternion targetRotation = CameraYaw() * rotationOffset;
 
         if (smoothness <= 0f)
         {
@@ -55,5 +67,23 @@ public class FollowCamera : MonoBehaviour
         float t = 1f - Mathf.Exp(-smoothness * Time.deltaTime);
         transform.position = Vector3.Lerp(transform.position, targetPosition, t);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
+    }
+
+    /// <summary>
+    /// Обертання жестом під час слідування: delta - поворот у світових координатах.
+    /// Додаємо його до rotationOffset, щоб LateUpdate не скасовував обертання.
+    /// </summary>
+    public void AddRotation(Quaternion delta)
+    {
+        Quaternion yaw = CameraYaw();
+        rotationOffset = Quaternion.Inverse(yaw) * delta * yaw * rotationOffset;
+        transform.rotation = delta * transform.rotation;
+    }
+
+    private Quaternion CameraYaw()
+    {
+        return rotateWithCamera && arCamera != null
+            ? Quaternion.Euler(0f, arCamera.eulerAngles.y, 0f)
+            : Quaternion.identity;
     }
 }

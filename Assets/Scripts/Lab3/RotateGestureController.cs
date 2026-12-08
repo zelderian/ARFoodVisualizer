@@ -70,14 +70,25 @@ public class RotateGestureController : MonoBehaviour
                 if (Mathf.Abs(averageDeltaX) >= Mathf.Abs(averageDeltaY))
                 {
                     // Горизонтальний рух -> навколо вертикальної осі Y
-                    selectedObject.transform.Rotate(0, -averageDeltaX * rotationSpeed, 0, Space.World);
+                    ApplyRotation(Quaternion.Euler(0f, -averageDeltaX * rotationSpeed, 0f));
                 }
                 else if (rotateHorizontalAxis)
                 {
                     // Вертикальний рух -> навколо горизонтальної осі X (вісь "вправо" камери)
-                    selectedObject.transform.Rotate(arCamera.transform.right, averageDeltaY * rotationSpeed, Space.World);
+                    ApplyRotation(Quaternion.AngleAxis(averageDeltaY * rotationSpeed, arCamera.transform.right));
                 }
             }
         }
+    }
+
+    // Поворот у світових координатах. Якщо об'єкт слідує за камерою,
+    // передаємо поворот у FollowCamera, інакше він скасовується наступного кадру
+    private void ApplyRotation(Quaternion delta)
+    {
+        var follow = selectedObject.GetComponent<FollowCamera>();
+        if (follow != null && follow.isFollowing)
+            follow.AddRotation(delta);
+        else
+            selectedObject.transform.rotation = delta * selectedObject.transform.rotation;
     }
 }
